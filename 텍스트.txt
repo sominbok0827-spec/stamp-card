@@ -1,0 +1,115 @@
+stamp. html
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>QR 스탬프 카드</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body{
+font-family:sans-serif;
+text-align:center;
+background:#f3f3f3;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(5,80px);
+gap:10px;
+justify-content:center;
+margin-top:30px;
+}
+
+.stamp{
+width:80px;
+height:80px;
+border-radius:50%;
+border:2px dashed gray;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:30px;
+}
+
+.done{
+background:red;
+color:white;
+border:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>QR 스탬프 카드</h1>
+
+<div id="reader" style="width:300px;margin:auto;"></div>
+
+<div class="board" id="board"></div>
+
+<script>
+
+let total = 10
+let stamps = localStorage.getItem("stamps") || 0
+stamps = Number(stamps)
+
+function draw(){
+
+let board = document.getElementById("board")
+board.innerHTML=""
+
+for(let i=0;i<total;i++){
+
+let d=document.createElement("div")
+d.className="stamp"
+
+if(i<stamps){
+d.classList.add("done")
+d.innerText="✔"
+}
+
+board.appendChild(d)
+
+}
+
+}
+
+function onScanSuccess(decodedText){
+
+if(decodedText=="stamp123"){
+
+if(stamps<total){
+
+stamps++
+localStorage.setItem("stamps",stamps)
+
+draw()
+
+alert("도장 +1!")
+
+}else{
+
+alert("도장 완료!")
+
+}
+
+}
+
+}
+
+let scanner=new Html5QrcodeScanner(
+"reader",{fps:10,qrbox:250}
+)
+
+scanner.render(onScanSuccess)
+
+draw()
+
+</script>
+
+</body>
+</html>
